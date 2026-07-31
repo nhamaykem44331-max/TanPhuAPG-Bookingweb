@@ -107,11 +107,14 @@ export async function getNamThanhLowestFare(params: {
   origin: string;
   destination: string;
 }): Promise<NamThanhLowestFareResponse> {
-  const url = new URL('/flights/lowest-fare', backendUrl());
-  url.searchParams.set('origin', params.origin);
-  url.searchParams.set('destination', params.destination);
+  // Dùng path tương đối để namThanhFetch nối vào backendUrl() — new URL('/...', base)
+  // sẽ xoá mất tiền tố đường dẫn của base (vd /api/v1/web-gateway) và gọi nhầm gốc domain.
+  const query = new URLSearchParams({
+    origin: params.origin,
+    destination: params.destination,
+  });
 
-  return namThanhFetch<NamThanhLowestFareResponse>(url.toString(), { method: 'GET' }, 30_000);
+  return namThanhFetch<NamThanhLowestFareResponse>(`/flights/lowest-fare?${query}`, { method: 'GET' }, 30_000);
 }
 
 export function normalizeFlight(flight: FlightResult, searchId?: string, rate?: number): FlightResult {
