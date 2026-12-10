@@ -18,10 +18,13 @@ const MAX_INPUT = 1000;
 
 const GREETING: ChatMsg = {
   role: 'bot',
-  text: 'Em chào anh/chị 👋 Em là trợ lý của Tân Phú APG. Em có thể tìm chuyến bay, báo giá, tra cứu đơn đã đặt hoặc chuyển nhân viên hỗ trợ ạ.',
+  text: 'Em chào anh/chị 👋 Em là trợ lý AI của Tân Phú APG. Em có thể tìm chuyến bay, báo giá, so hạng vé, tra cứu đơn đã đặt hoặc chuyển nhân viên hỗ trợ ạ.',
 };
 
-const QUICK_CHIPS = ['Tìm vé máy bay', 'Tra cứu đơn đã đặt', 'Gặp nhân viên tư vấn'];
+const QUICK_CHIPS = ['Tìm vé máy bay', 'Ngày nào vé rẻ nhất?', 'Tra cứu đơn đã đặt', 'Gặp nhân viên tư vấn'];
+
+// Lượt có tra vé thật mất 10–40 giây → sau ngần này vẫn chưa xong thì nói rõ là đang tìm.
+const SLOW_HINT_AFTER_MS = 3000;
 
 function getAnonId(): string {
   try {
@@ -89,6 +92,11 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [maintenance, setMaintenance] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [leadName, setLeadName] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadSending, setLeadSending] = useState(false);
+  const [leadDone, setLeadDone] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const anonIdRef = useRef<string>('');
@@ -105,7 +113,42 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
       /**/
     }
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
-  }, [msgs, sending]);
+  }, [msgs, sending, slow]);
+
+  useEffect(() => {
+    if (!sending) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), SLOW_HINT_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [sending]);
+
+  // Trợ lý AI tắt / hết trần chi phí: khách để lại SĐT, nhân viên gọi lại (không qua AI).
+  async function sendLead() {
+    const phone = leadPhone.trim();
+    if (!phone || leadSending) return;
+    setLeadSending(true);
+    try {
+      const res = await fetch('/api/chatbot/web/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ anonId: anonIdRef.current, phone, name: leadName.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; reply?: string } | null;
+      const reply =
+        data?.reply || `Dạ em chưa ghi nhận được, anh/chị gọi hotline ${PHONE_DISPLAY} giúp em ạ.`;
+      setMsgs((m) => [...m, { role: 'bot', text: reply }]);
+      if (data?.ok) setLeadDone(true);
+    } catch {
+      setMsgs((m) => [
+        ...m,
+        { role: 'bot', text: `Dạ mạng đang chập chờn, anh/chị thử lại hoặc gọi ${PHONE_DISPLAY} giúp em ạ.` },
+      ]);
+    } finally {
+      setLeadSending(false);
+    }
+  }
 
   async function send(text: string) {
     const trimmed = text.trim().slice(0, MAX_INPUT);
@@ -153,7 +196,7 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
       <div className="flex items-center justify-between px-4 py-3 text-white" style={{ background: 'var(--apg-aviation-navy)' }}>
         <div className="min-w-0">
           <div className="text-[15px] font-bold leading-tight">Trợ lý Tân Phú APG</div>
-          <div className="text-[11.5px] text-white/75">Hỗ trợ tìm vé & tra cứu đơn 24/7</div>
+          <div className="text-[11.5px] text-white/75">Trợ lý AI · tìm vé, báo giá, tra cứu đơn</div>
         </div>
         <button
           type="button"
@@ -184,7 +227,10 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
 
         {sending && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2.5">
+            <div
+              role="status"
+              className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2.5"
+            >
               {[0, 1, 2].map((d) => (
                 <span
                   key={d}
@@ -192,6 +238,9 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
                   style={{ animationDelay: `${d * 150}ms` }}
                 />
               ))}
+              {slow && (
+                <span className="ml-1.5 text-[12.5px] text-slate-500">Em đang tìm chuyến, anh/chị chờ em chút ạ…</span>
+              )}
             </div>
           </div>
         )}
@@ -236,38 +285,86 @@ export default function ChatWidget({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
-      {/* Ô nhập */}
-      <form
-        className="flex items-center gap-2 border-t border-slate-200 bg-white px-3 py-2.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-      >
-        <input
-          ref={inputRef}
-          type="text"
-          value={input}
-          maxLength={MAX_INPUT}
-          disabled={maintenance}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={maintenance ? 'Chat đang bảo trì' : 'Nhập tin nhắn…'}
-          aria-label="Tin nhắn gửi trợ lý"
-          className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[14px] outline-none transition focus:border-[var(--apg-aviation-navy)] focus:bg-white disabled:opacity-60"
-        />
-        <button
-          type="submit"
-          disabled={sending || maintenance || !input.trim()}
-          aria-label="Gửi tin nhắn"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition hover:opacity-90 disabled:opacity-40"
-          style={{ background: 'var(--apg-aviation-navy)' }}
+      {/* Ô nhập — khi trợ lý AI tạm ngừng thì thay bằng ô để lại số điện thoại */}
+      {maintenance ? (
+        leadDone ? (
+          <div className="border-t border-slate-200 bg-white px-3 py-3 text-center text-[13px] text-slate-600">
+            Em đã chuyển số của anh/chị cho nhân viên ạ.
+          </div>
+        ) : (
+          <form
+            className="flex flex-col gap-2 border-t border-slate-200 bg-white px-3 py-2.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendLead();
+            }}
+          >
+            <div className="text-[12.5px] font-semibold text-slate-700">Để lại số điện thoại, nhân viên sẽ gọi lại anh/chị:</div>
+            <input
+              type="text"
+              value={leadName}
+              maxLength={80}
+              onChange={(e) => setLeadName(e.target.value)}
+              placeholder="Tên anh/chị (không bắt buộc)"
+              aria-label="Tên của anh/chị"
+              autoComplete="name"
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[14px] outline-none transition focus:border-[var(--apg-aviation-navy)] focus:bg-white"
+            />
+            <div className="flex items-center gap-2">
+              <input
+                type="tel"
+                inputMode="tel"
+                value={leadPhone}
+                maxLength={20}
+                onChange={(e) => setLeadPhone(e.target.value)}
+                placeholder="Số điện thoại"
+                aria-label="Số điện thoại của anh/chị"
+                autoComplete="tel"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[14px] outline-none transition focus:border-[var(--apg-aviation-navy)] focus:bg-white"
+              />
+              <button
+                type="submit"
+                disabled={leadSending || !leadPhone.trim()}
+                className="h-10 shrink-0 rounded-xl px-4 text-[13.5px] font-bold text-white transition hover:opacity-90 disabled:opacity-40"
+                style={{ background: 'var(--apg-aviation-navy)' }}
+              >
+                {leadSending ? 'Đang gửi…' : 'Gửi'}
+              </button>
+            </div>
+          </form>
+        )
+      ) : (
+        <form
+          className="flex items-center gap-2 border-t border-slate-200 bg-white px-3 py-2.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="m22 2-7 20-4-9-9-4Z" />
-            <path d="M22 2 11 13" />
-          </svg>
-        </button>
-      </form>
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            maxLength={MAX_INPUT}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Nhập tin nhắn…"
+            aria-label="Tin nhắn gửi trợ lý"
+            className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[14px] outline-none transition focus:border-[var(--apg-aviation-navy)] focus:bg-white disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={sending || !input.trim()}
+            aria-label="Gửi tin nhắn"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition hover:opacity-90 disabled:opacity-40"
+            style={{ background: 'var(--apg-aviation-navy)' }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+          </button>
+        </form>
+      )}
       <div className="bg-white px-3 pb-2 text-center text-[10.5px] text-slate-400">
         Trợ lý AI — thông tin quan trọng sẽ được nhân viên xác nhận lại.
       </div>

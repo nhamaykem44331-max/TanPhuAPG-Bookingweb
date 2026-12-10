@@ -7,13 +7,15 @@
 import { ChatChannel, ChatRole } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
-import { isChatbotConfigured } from "./llm";
+import { isChatbotConfigured, MODEL_MAIN } from "./llm";
 import { runChatTurn } from "./engine";
 import { containsSupplierLeak } from "./guardrail";
+import { checkMessageLimit } from "./rateLimit";
 import { sendN8nZalo } from "@/lib/notifications/channels/n8nZalo";
 import type { LlmMessage } from "./llm";
 
 const HISTORY_LIMIT = 10;
+const HISTORY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const MAINTENANCE_REPLY =
   "Dạ hệ thống chat đang bảo trì, anh/chị vui lòng để lại số điện thoại hoặc gọi hotline để được hỗ trợ nhanh nhất ạ.";
@@ -22,22 +24,8 @@ const RATE_LIMIT_REPLY =
 const ENGINE_ERROR_REPLY =
   "Dạ em đang bận xử lý, anh/chị nhắn lại giúp em sau ít phút hoặc để lại SĐT để nhân viên gọi lại nhé ạ.";
 
-// Chống lạm dụng theo HỘI THOẠI (không theo IP — bot server-side 1 IP sẽ khoá chéo khách).
-// In-memory theo instance: đủ cho giai đoạn đầu, sau này cần chặt hơn thì chuyển RateLimitHit (DB).
-const convoBucket = new Map<string, { count: number; resetAt: number }>();
-const MSG_LIMIT = 30;
-const MSG_WINDOW_MS = 10 * 60_000;
-
-function convoRateLimited(key: string): boolean {
-  const now = Date.now();
-  const entry = convoBucket.get(key);
-  if (!entry || now > entry.resetAt) {
-    convoBucket.set(key, { count: 1, resetAt: now + MSG_WINDOW_MS });
-    return false;
-  }
-  entry.count++;
-  return entry.count > MSG_LIMIT;
-}
+const DAILY_LIMIT_REPLY =
+  "Dạ hôm nay em đã hỗ trợ anh/chị khá nhiều rồi ạ. Để được tư vấn tiếp, anh/chị gọi hoặc nhắn Zalo hotline 0918.752.686 giúp em nhé ạ.";
 
 function todayInVN(): string {
   // YYYY-MM-DD theo Asia/Ho_Chi_Minh (không dùng UTC — tiền lệ bug giờ trong dự án).
@@ -62,6 +50,8 @@ export interface ProcessChatInput {
   userText: string;
   name?: string;
   phone?: string;
+  /** IP thật của khách — chỉ cổng web có; dùng cho giới hạn theo IP. */
+  ip?: string;
 }
 
 export type ProcessChatResult =
@@ -78,8 +68,17 @@ export async function processChatMessage(input: ProcessChatInput): Promise<Proce
   }
 
   const bucketKey = `${input.channel}:${input.externalId}`;
-  if (convoRateLimited(bucketKey)) {
-    return { kind: "rate_limited", reply: RATE_LIMIT_REPLY };
+  // Giới hạn đếm chung (Upstash/DB): dồn dập 10 phút + trần theo ngày của khách và của IP.
+  const verdict = await checkMessageLimit({
+    channel: input.channel,
+    externalId: input.externalId,
+    ip: input.ip,
+  });
+  if (!verdict.ok) {
+    return {
+      kind: "rate_limited",
+      reply: verdict.scope === "daily" ? DAILY_LIMIT_REPLY : RATE_LIMIT_REPLY,
+    };
   }
 
   // Tìm/tạo hội thoại theo (channel, externalId).
@@ -96,7 +95,8 @@ export async function processChatMessage(input: ProcessChatInput): Promise<Proce
 
   // Lịch sử gần nhất → chuỗi lượt text cho model.
   const recent = await prisma.chatMessage.findMany({
-    where: { conversationId: conversation.id },
+    // Nhớ khách trên cùng máy trong 7 ngày; cũ hơn thì coi như cuộc trò chuyện mới.
+    where: { conversationId: conversation.id, createdAt: { gte: new Date(Date.now() - HISTORY_WINDOW_MS) } },
     orderBy: { createdAt: "desc" },
     take: HISTORY_LIMIT,
     select: { role: true, content: true },
@@ -110,6 +110,10 @@ export async function processChatMessage(input: ProcessChatInput): Promise<Proce
     result = await runChatTurn({
       conversationId: conversation.id,
       channel: input.channel,
+      externalId: input.externalId,
+      ip: input.ip,
+      // Tạm cố định model chính; chọn model theo trần chi phí sẽ nối ở bước trần (cần migration).
+      model: MODEL_MAIN,
       today: todayInVN(),
       history,
       userText: input.userText,

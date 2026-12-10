@@ -18,12 +18,14 @@
     "db:reset": "node scripts/db-guarded.js migrate reset",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
     "db:studio": "dotenv -e .env.local -- prisma studio",
-    "db:generate": "dotenv -e .env.local -- prisma generate"
+    "db:generate": "dotenv -e .env.local -- prisma generate",
+    "chatbot:eval": "dotenv -e .env.local -- tsx scripts/chatbot-eval.ts"
   },
   "prisma": {
     "seed": "node --experimental-strip-types prisma/seed.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@payos/node": "^2.0.5",
     "@prisma/client": "^6.19.3",
     "@upstash/ratelimit": "^2.0.8",

@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     channel: ChatChannel.WEB,
     externalId: anonId,
     userText,
+    ip: ip === "unknown" ? undefined : ip,
   });
 
   if (result.kind === "maintenance") {
