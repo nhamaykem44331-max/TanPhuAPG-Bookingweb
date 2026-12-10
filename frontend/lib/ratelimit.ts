@@ -49,6 +49,9 @@ async function cleanupExpiredHits(windowStart: Date): Promise<void> {
   await prisma.rateLimitHit.deleteMany({
     where: {
       hitAt: { lt: windowStart },
+      // Bộ đếm theo ngày của chatbot dùng chung bảng này (khoá "chat:..."), tự dọn riêng
+      // trong lib/chatbot/rateLimit.ts — không xoá ở đây kẻo mất số đếm trong ngày.
+      NOT: { bucketKey: { startsWith: "chat:" } },
     },
   });
 }

@@ -75,6 +75,13 @@ const SUPPLIER_REDACT_PATTERNS: RegExp[] = [
   /nam\s*thanh/gi, // "Nam Thanh", "namthanh" (có/không dấu cách)
   /namthanh/gi,
   /\bmuadi\b/gi, // id hệ thống nhà cung cấp
+  // Tên hệ thống đặt chỗ: bot không nhắc tên hệ thống nào (quyết định 13, 10/12/2026),
+  // kể cả tên đã xuất hiện trên trang FAQ công khai.
+  /\bamadeus(\s+gds)?\b/gi,
+  /\bsabre\b/gi,
+  /\bgalileo\b/gi,
+  /\btravelport\b/gi,
+  /\bworldspan\b/gi,
 ];
 
 const SUPPLIER_REPLACEMENT = "đối tác";
@@ -93,6 +100,7 @@ export function containsSupplierLeak(text: string): boolean {
   const ascii = stripDiacritics(text).toLowerCase();
   if (/nam\s*thanh/.test(ascii)) return true;
   if (/\bmuadi\b/.test(ascii)) return true;
+  if (/\b(amadeus|sabre|galileo|travelport|worldspan)\b/.test(ascii)) return true;
   return SUPPLIER_REDACT_PATTERNS.some((re) => {
     re.lastIndex = 0;
     return re.test(text);
@@ -115,4 +123,78 @@ export function filterBotOutput(text: string): { text: string; leaked: boolean }
     }
   }
   return { text: out, leaked };
+}
+
+// ─── Lớp lọc chung cho MỌI kết quả công cụ (tầng 1b) ─────────────────────────
+//
+// Guard chính vẫn là các hàm toSafe* (chỉ chép trường được phép). Lớp này là chốt chặn
+// thứ hai để một công cụ mới viết ẩu cũng không đưa được dữ liệu nguồn/giá vốn cho model:
+//   1. Xoá mọi khoá thuộc danh sách cấm ở bất kỳ độ sâu nào.
+//   2. Che tên nhà cung cấp/hệ thống trong mọi chuỗi còn lại.
+// Bất kỳ lần xoá/che nào cũng bật cờ leaked để tầng gọi cảnh báo nội bộ (lỗi của công cụ).
+
+// So khớp sau khi đưa về chữ thường, bỏ "_" và "-".
+const FORBIDDEN_TOOL_KEYS = new Set([
+  "namthanh",
+  "namthanhrawjson",
+  "net",
+  "netamount",
+  "netprice",
+  "costamount",
+  "perpax",
+  "farebreakdown",
+  "source",
+  "sources",
+  "systemname",
+  "searchid",
+  "flightid",
+  "fareid",
+  "farebasis",
+  "detailurl",
+  "markup",
+  "markupamount",
+  "markuprule",
+  "markuprules",
+  "rules",
+]);
+
+function normalizeKey(key: string): string {
+  return key.toLowerCase().replace(/[_-]/g, "");
+}
+
+function sanitizeValue(value: unknown, state: { leaked: boolean }): unknown {
+  if (typeof value === "string") {
+    const { text, leaked } = filterBotOutput(value);
+    if (leaked) state.leaked = true;
+    return text;
+  }
+  if (Array.isArray(value)) return value.map((item) => sanitizeValue(item, state));
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+      if (FORBIDDEN_TOOL_KEYS.has(normalizeKey(key))) {
+        state.leaked = true;
+        continue;
+      }
+      out[key] = sanitizeValue(inner, state);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Lọc chuỗi kết quả công cụ trước khi đưa cho model. Chuỗi là JSON → lọc theo khoá + giá trị;
+ * không phải JSON → lọc như văn bản. `leaked=true` nghĩa là công cụ đã trả thứ không được phép.
+ */
+export function sanitizeToolResult(raw: string): { text: string; leaked: boolean } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return filterBotOutput(raw);
+  }
+  const state = { leaked: false };
+  const clean = sanitizeValue(parsed, state);
+  return { text: JSON.stringify(clean), leaked: state.leaked };
 }

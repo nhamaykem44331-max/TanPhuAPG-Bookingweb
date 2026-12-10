@@ -4,6 +4,7 @@ import { syncExpiredBookingOrders } from "@/lib/bookings/orderManagement";
 import { syncOpenNamThanhBookings } from "@/lib/bookings/namthanhStatusSync";
 import { processDueNotificationJobs } from "@/lib/notifications/runner";
 import { sweepHeldExpiring, sweepPaidOverSla } from "@/lib/notifications/sweeps";
+import { purgeExpiredChatContent } from "@/lib/chatbot/retention";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,6 +34,13 @@ export async function GET(request: Request) {
   const slaBreaches = await sweepPaidOverSla();
   const heldExpiring = await sweepHeldExpiring();
   const result = await processDueNotificationJobs();
+  // Xoá nội dung chat quá 6 tháng. Việc phụ: lỗi ở đây không được làm hỏng phần thông báo đơn.
+  let chatMessagesPurged = 0;
+  try {
+    chatMessagesPurged = await purgeExpiredChatContent();
+  } catch (error) {
+    console.error("[cron] xoá nội dung chat quá hạn thất bại:", error);
+  }
 
   return NextResponse.json({
     ...result,
@@ -41,6 +49,7 @@ export async function GET(request: Request) {
     expiredOrderCount: expiredOrders.filter((item) => item.expiredNow).length,
     namThanhSyncCount: namThanhSync.filter((item) => item.synced).length,
     namThanhSyncFailedCount: namThanhSync.filter((item) => item.error).length,
+    chatMessagesPurged,
   });
 }
 

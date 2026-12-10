@@ -6,6 +6,7 @@ import {
   toSafePair,
   filterBotOutput,
   containsSupplierLeak,
+  sanitizeToolResult,
 } from "./guardrail";
 import type { FlightResult, RoundtripPairOption } from "@/lib/types";
 
@@ -122,4 +123,54 @@ test("containsSupplierLeak: dò được cả bản không dấu", () => {
   assert.equal(containsSupplierLeak("MuaDi"), true);
   assert.equal(containsSupplierLeak("vé máy bay giá rẻ"), false);
   assert.equal(containsSupplierLeak("anh mua đi nhé"), false);
+});
+
+test("filterBotOutput: che tên hệ thống đặt chỗ (bot không nhắc tên hệ thống nào)", () => {
+  const { text, leaked } = filterBotOutput("Đại lý cấp 1, truy cập trực tiếp hệ thống Amadeus GDS và Sabre.");
+  assert.equal(leaked, true);
+  assert.ok(!/amadeus|sabre/i.test(text), `còn tên hệ thống: ${text}`);
+  assert.equal(containsSupplierLeak("bên em dùng AMADEUS à"), true);
+  assert.equal(containsSupplierLeak("Galileo hay Travelport"), true);
+});
+
+test("sanitizeToolResult: xoá khoá cấm ở mọi độ sâu + báo leaked", () => {
+  const raw = JSON.stringify({
+    oneway: [
+      {
+        airline: "Vietnam Airlines",
+        price: 1_850_000,
+        namthanh: { systemName: "muadi" },
+        fareBreakdown: { perPax: { adt: 1_500_000 } },
+        hangVe: [{ ten: "Eco", fareId: "F1", net_amount: 1_500_000, giaBan: 1_850_000 }],
+      },
+    ],
+    searchId: "S-1",
+  });
+  const { text, leaked } = sanitizeToolResult(raw);
+  assert.equal(leaked, true);
+  assert.deepEqual(JSON.parse(text), {
+    oneway: [{ airline: "Vietnam Airlines", price: 1_850_000, hangVe: [{ ten: "Eco", giaBan: 1_850_000 }] }],
+  });
+  assert.ok(!text.includes("1500000"), "giá vốn không được còn trong kết quả");
+});
+
+test("sanitizeToolResult: che tên nguồn nằm trong giá trị chuỗi", () => {
+  const { text, leaked } = sanitizeToolResult(
+    JSON.stringify({ noiDung: "Đại lý cấp 1 truy cập hệ thống Amadeus GDS.", ghiChu: ["từ Nam Thành"] }),
+  );
+  assert.equal(leaked, true);
+  assert.ok(!containsSupplierLeak(text));
+});
+
+test("sanitizeToolResult: kết quả sạch giữ nguyên, không báo leaked", () => {
+  const raw = JSON.stringify({ markupApplied: true, oneway: [{ airline: "Vietjet Air", price: 990_000 }], error: null });
+  const { text, leaked } = sanitizeToolResult(raw);
+  assert.equal(leaked, false);
+  assert.deepEqual(JSON.parse(text), JSON.parse(raw));
+});
+
+test("sanitizeToolResult: chuỗi không phải JSON vẫn được lọc như văn bản", () => {
+  const { text, leaked } = sanitizeToolResult("lỗi từ namthanh backend");
+  assert.equal(leaked, true);
+  assert.ok(!containsSupplierLeak(text));
 });
