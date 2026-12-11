@@ -110,3 +110,14 @@ khác (gói Hobby). Mục "Bước tiếp theo: mở lại Render" ở phần tr
   trên máy khác email của chủ tài khoản GitHub — commit đẩy thẳng `main` có thể bị Vercel chặn, gộp qua PR thì không.
 - **Chưa kiểm:** tính tổng cả nhà, ngày rẻ nhất qua bot, để lại SĐT → Zalo nội bộ trên production, tra đơn.
 - **Bước tiếp theo:** Giám đốc tự thử bot; sau đó quyết định việc cron và các bước còn lại cần DEV.
+
+## 11/12/2026 (phần 3) — Cổng chat cho kênh trung gian bắt buộc có khoá
+Việc ngoài danh sách TASKS, Giám đốc duyệt riêng ("sửa mã").
+- **Đã xong:** `/api/chatbot/message` (cổng dành cho Zalo/Messenger qua n8n, hiện chưa bật kênh nào) giờ chỉ nhận
+  request khi đã đặt `CHATBOT_WEBHOOK_SECRET` và header `x-chatbot-secret` khớp; chưa đặt khoá thì trả 401. Trước
+  đây thiếu khoá là cổng mở. Hàm kiểm `isWebhookAuthorized` nằm ở `frontend/lib/chatbot/webGuards.ts`, có 2 bài test.
+  Khung chat trên web (`/api/chatbot/web`) không đổi.
+- **Kiểm:** `webGuards.test.ts` 7/7 đạt; `tsc --noEmit` sạch. Cả bộ 225/235 — 10 bài trượt là bài cần DB DEV
+  (`booking/hold`, `notifications/runner`), trượt y hệt trước khi sửa vì máy chưa có `.env.local`.
+- **Bước tiếp theo:** gộp PR (= dựng lại trang thật, chờ Giám đốc đồng ý) → gọi thử cổng trên trang thật phải ra 401.
+  Khi nào bật kênh Zalo/Messenger thì đặt khoá trên Vercel và trong n8n.

@@ -4,6 +4,7 @@ import {
   normalizeChannel,
   processChatMessage,
 } from "@/lib/chatbot/service";
+import { isWebhookAuthorized } from "@/lib/chatbot/webGuards";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,12 +13,11 @@ export const maxDuration = 60;
 /**
  * Cổng chatbot cho các kênh qua server trung gian (Zalo qua n8n, Messenger).
  * Body: { channel, externalId, message, name?, phone? }.
- * Bảo vệ bằng header x-chatbot-secret nếu đặt CHATBOT_WEBHOOK_SECRET.
+ * Bảo vệ bằng header x-chatbot-secret khớp CHATBOT_WEBHOOK_SECRET; chưa đặt khoá thì cổng đóng (401).
  * Widget web KHÔNG gọi route này (secret không được lộ ra browser) — dùng /api/chatbot/web.
  */
 export async function POST(request: Request) {
-  const secret = process.env.CHATBOT_WEBHOOK_SECRET;
-  if (secret && request.headers.get("x-chatbot-secret") !== secret) {
+  if (!isWebhookAuthorized(process.env.CHATBOT_WEBHOOK_SECRET, request.headers.get("x-chatbot-secret"))) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
 
