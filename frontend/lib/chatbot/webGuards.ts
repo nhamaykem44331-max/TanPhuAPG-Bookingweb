@@ -64,3 +64,13 @@ export function ipRateLimited(ip: string, now = Date.now()): boolean {
 
 /** Độ dài tin tối đa từ widget — dài hơn là bất thường (UI giới hạn sẵn). */
 export const WEB_MESSAGE_MAX_LENGTH = 1000;
+
+/**
+ * Cổng n8n (/api/chatbot/message): chỉ cho qua khi ĐÃ đặt CHATBOT_WEBHOOK_SECRET và
+ * header khớp. Chưa đặt khoá → đóng cổng (trước đây là mở cho mọi người, ai cũng gọi
+ * được bot và đốt ngân sách AI).
+ */
+export function isWebhookAuthorized(secret: string | undefined, header: string | null): boolean {
+  const expected = (secret || "").trim();
+  return expected !== "" && header === expected;
+}
