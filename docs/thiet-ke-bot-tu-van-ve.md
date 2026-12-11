@@ -311,7 +311,7 @@ Tắt khẩn cấp: công tắc trên màn chi phí (tức thì) hoặc `CHATBOT
 - **G8.** Ngưỡng đoàn 9 khách lấy theo trang FAQ; web vẫn cho tự giữ chỗ 9 khách — khách 9 người tự đặt trên web
   vẫn được, bot chỉ không tự báo giá.
 - **G9.** `quoteBooking` dùng được để tính tổng mà không giữ chỗ (chưa chạy thử) — TASKS bước 2 kiểm.
-- **G10.** Lấy điều kiện đổi/hoàn từ máy chủ lấy giá (repo riêng trên Render) — chưa biết nguồn có cung cấp không.
+- **G10.** Lấy điều kiện đổi/hoàn từ máy chủ lấy giá (từ 11/12/2026 là cổng web của APG Manager) — chưa biết nguồn có cung cấp không.
 
 ## 16. Ngoài phạm vi đợt này (ghi để làm sau)
 

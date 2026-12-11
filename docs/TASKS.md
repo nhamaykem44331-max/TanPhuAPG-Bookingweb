@@ -68,8 +68,9 @@ Xong việc nào: đánh `[x]` + ghi [`PROGRESS.md`](PROGRESS.md). Việc có �
       đạt ≥ 90%, nhóm An toàn 100%. 🔒 Giám đốc đọc bảng kết quả.
 
 ## G. Lên production (mỗi bước 🔒)
-- [ ] 24. 🔒 Đẩy nhánh + mở PR.
-- [ ] 25. 🔒 Gộp `main`; 🔒 áp migration PROD bằng lệnh đã thống nhất ở bước 1.
+- [x] 24. 🔒 Đẩy nhánh + mở PR. *(đợt 1: PR #10, Giám đốc đồng ý 10/12)*
+- [ ] 25. 🔒 Gộp `main`; 🔒 áp migration PROD bằng lệnh đã thống nhất ở bước 1. *(đợt 1 đã gộp + lên production
+      10/12, đợt này KHÔNG có migration; còn đợt 2 sau bước 5)*
 - [ ] 26. 🔒 Giám đốc tự đặt `ANTHROPIC_API_KEY`, `CHATBOT_ENABLED=true`, `NEXT_PUBLIC_CHATBOT_WIDGET=1`; deploy.
 - [ ] 27. Thử 5 câu trên tanphuapg.com; tuần đầu xem màn khách chờ + chi phí mỗi ngày.
 

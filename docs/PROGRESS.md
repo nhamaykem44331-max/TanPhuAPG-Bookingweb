@@ -66,3 +66,47 @@ Giám đốc duyệt lời dặn bot (bước 16) và bảo làm tiếp. Vẫn c
 - **Còn lại, đều cần DEV:** bước 1–3, 5 (migration), nối trần chi phí (8), "chuyến đang hỏi" (17), hai màn quản trị
   (19–20), "xem giá chưa đặt" (21), chạy nghiệm thu (22–23).
 - **Bước tiếp theo:** Giám đốc đặt `frontend/.env.local` (DEV) + `ANTHROPIC_API_KEY` khi ở máy tính.
+
+## 10/12/2026 (phần 5) — Đợt 1 lên production
+Giám đốc yêu cầu đẩy lên production để thử.
+- **Đã xong:** `next build` đạt trên máy → commit → đẩy nhánh → PR #10 → bản xem thử Vercel đạt → gộp `main`
+  (commit `8f292d5`) → Vercel dựng production đạt. Trang thật (www.tanphuapg.com: trang chủ, /dat-ve,
+  /cau-hoi-thuong-gap, /tra-cuu) trả 200; cổng mới `/api/chatbot/web/lead` đã có (trả 400 với mã khung chat sai).
+- **Lỗi gặp:** lần dựng xem thử đầu trên Vercel lỗi ở bước tải phông "Fraunces" từ Google (`app/layout.tsx`, không
+  thuộc thay đổi này); dựng lại thì đạt → lỗi nhất thời, có thể gặp lại ở các lần deploy sau.
+- **Bot vẫn TẮT trên production:** mở trang thật, nút hỗ trợ chỉ có Zalo và gọi điện, chưa có nút trợ lý AI — chưa
+  đặt `NEXT_PUBLIC_CHATBOT_WIDGET`. Muốn thử: Giám đốc đặt `ANTHROPIC_API_KEY`, `CHATBOT_ENABLED=true`,
+  `NEXT_PUBLIC_CHATBOT_WIDGET=1` (Production) trên Vercel rồi Redeploy.
+- **Rủi ro khi bật lúc này:** trần chi phí chưa nối (đặt hạn mức chi trong Anthropic Console để chặn); chưa thử với
+  AI thật/vé thật; chưa xác nhận 3 bảng Chat có trên PROD (bước 1); tên miền chính là `www.tanphuapg.com`.
+- **Bước tiếp theo:** Giám đốc đặt biến môi trường và thử; phần còn lại như phần 4.
+
+## 11/12/2026 — Bật bot trên production, thử lần đầu với AI thật
+Giám đốc đã đặt 3 biến môi trường trên Vercel và Redeploy (bản `dpl_FekSyosm…`, vẫn commit `8f292d5`).
+- **Đã kiểm trên trang thật (www.tanphuapg.com):** nút "Trợ lý AI" hiện trong menu hỗ trợ; khung chat mở đúng lời
+  chào + 4 gợi ý; gửi 1 câu chào → bot trả lời đúng vai (10–20 giây). Bot trả lời được nghĩa là khóa AI đúng và
+  các bảng Chat đã có trên PROD (lưu hội thoại không lỗi) — coi như xong phần PROD của bước 1.
+- **Lỗi gặp:** gửi 1 câu tìm vé HAN–SGN 20/12 → bot báo hệ thống tra giá lỗi, xin SĐT, đưa hotline, KHÔNG bịa giá
+  (đúng thiết kế). Nguyên nhân không nằm ở bot: máy chủ tra giá trên Render trả trang "Service Suspended" (503),
+  nên trang /dat-ve của web cũng tìm vé lỗi 500 (`/api/search`), tỉ giá dùng số dự phòng.
+- **Ghi nhận nhỏ:** dòng chờ "Em đang tìm chuyến…" hiện cả khi khách chỉ chào (bot chưa tìm gì) — nên đổi câu chung
+  hơn; chưa sửa, chờ duyệt.
+- **Chưa kiểm được:** tìm vé/giá thật, tính tổng, ngày rẻ nhất (đều cần máy chủ tra giá chạy lại).
+- **Bước tiếp theo:** Giám đốc mở lại dịch vụ tra giá trên Render → thử lại câu tìm vé.
+
+## 11/12/2026 (phần 2) — Hạ tầng đổi, bot tra được giá thật
+Nhận tài liệu bàn giao từ phiên làm APG Manager: Render ngừng hẳn; máy chủ giá của web giờ là cổng web của APG
+Manager (`api.tanphuapg.com`, serverless); dự án Vercel của web chuyển sang tài khoản Vercel
+khác (gói Hobby). Mục "Bước tiếp theo: mở lại Render" ở phần trên KHÔNG còn đúng.
+- **Đã kiểm trên trang thật (15:30–15:35):** nút Trợ lý AI vẫn hiện sau khi chuyển tài khoản; `/api/search/lowest-fare`
+  HAN–SGN trả giá (2 giây); hỏi bot "vé HAN–SGN sáng 20/12, 1 người lớn" → trả 5 chuyến có giá trong khoảng 20 giây;
+  cả 5 giá khớp từng đồng với trang /dat-ve cùng lúc (VJ141 1.772.381 · 9G803 1.837.181 · VJ137 1.901.981 ·
+  VU103 2.029.421 · VN205 2.049.181); không lộ tên nguồn giá; link `/dat-ve?go=1&…` mở đúng kết quả.
+- **Ghi nhận:** bot xếp VN205 (2.049.181) trước VU103 (2.029.421) — sai thứ tự giá, lỗi nhỏ của prompt/kết quả;
+  trang /dat-ve hiện "Không lấy được giá theo ngày" ở dải ngày (việc của web, chưa tìm nguyên nhân).
+- **Phát hiện từ đối chiếu tài liệu bàn giao với mã:** production không có `CRON_SECRET` và không có cron → việc
+  xóa chat quá 6 tháng (và nhắc giữ chỗ, quét đơn) không chạy; cổng chat không khai báo `maxDuration`; kết nối
+  Vercel của ứng dụng Claude không còn thấy dự án này (phải dùng Vercel CLI của tài khoản mới); `git user.email`
+  trên máy khác email của chủ tài khoản GitHub — commit đẩy thẳng `main` có thể bị Vercel chặn, gộp qua PR thì không.
+- **Chưa kiểm:** tính tổng cả nhà, ngày rẻ nhất qua bot, để lại SĐT → Zalo nội bộ trên production, tra đơn.
+- **Bước tiếp theo:** Giám đốc tự thử bot; sau đó quyết định việc cron và các bước còn lại cần DEV.
