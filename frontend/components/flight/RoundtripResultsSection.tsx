@@ -675,7 +675,7 @@ export default function RoundtripResultsSection({
                     onSelect={onSelectDepartDate}
                   />
                 )}
-                <div className="border-b border-[var(--apg-border-default)] bg-[var(--apg-bg-surface-soft)] px-1.5 py-1 text-center text-[8.5px] leading-tight text-[var(--apg-text-muted)]">Giá gốc/khách (nghìn đ) · thuế phí ở bước chọn</div>
+                <div className="border-b border-[var(--apg-border-default)] bg-[var(--apg-bg-surface-soft)] px-1.5 py-1 text-center text-[10px] leading-tight text-[var(--apg-text-muted)]">Giá/khách, đã gồm thuế phí (nghìn đ)</div>
                 {routeMatchesResults ? (
                   renderFlightList({
                     btnColor: 'gold',
@@ -719,7 +719,7 @@ export default function RoundtripResultsSection({
                     onSelect={onSelectReturnDate}
                   />
                 )}
-                <div className="border-b border-[var(--apg-border-default)] bg-[var(--apg-bg-surface-soft)] px-1.5 py-1 text-center text-[8.5px] leading-tight text-[var(--apg-text-muted)]">Giá gốc/khách (nghìn đ) · thuế phí ở bước chọn</div>
+                <div className="border-b border-[var(--apg-border-default)] bg-[var(--apg-bg-surface-soft)] px-1.5 py-1 text-center text-[10px] leading-tight text-[var(--apg-text-muted)]">Giá/khách, đã gồm thuế phí (nghìn đ)</div>
                 {routeMatchesResults ? (
                   renderFlightList({
                     btnColor: 'blue',

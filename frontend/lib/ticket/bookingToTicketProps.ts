@@ -48,6 +48,7 @@ export interface TicketSourceHold {
 export interface TicketSourcePaid {
   totalPaid: number;
   paidAtIso: string | null;
+  ticketed?: boolean;
 }
 
 export interface TicketSource {
@@ -271,6 +272,7 @@ export function bookingToTicketProps(
       totalPaid: src.paid.totalPaid,
       paidAtLabel,
       issuedDateLabel: issued,
+      ticketed: Boolean(src.paid.ticketed),
     };
   }
 

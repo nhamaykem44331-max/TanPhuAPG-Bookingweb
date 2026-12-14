@@ -279,13 +279,15 @@ export default function HomeSearchExperience() {
       const urlFrom = (sp.get('from') || '').trim().toUpperCase();
       const urlTo = (sp.get('to') || '').trim().toUpperCase();
       const urlDate = (sp.get('date') || '').trim();
-      if (urlFrom && urlTo && urlDate) {
+      // Thẻ chặng bay trên trang chủ (trang tĩnh) không mang ngày → mặc định đi sau 7 ngày, về sau 10 ngày.
+      if (urlFrom && urlTo) {
         setFromSel(resolveSelection(urlFrom, '', DEFAULT_FROM_SEL));
         setToSel(resolveSelection(urlTo, '', DEFAULT_TO_SEL));
-        setDate(urlDate);
+        setDate(urlDate || toYmd(7));
         const urlTrip = sp.get('tripType') === 'roundtrip' ? 'roundtrip' : 'oneway';
         setTripType(urlTrip);
-        setReturnDate(urlTrip === 'roundtrip' ? (sp.get('returnDate') || '').trim() : '');
+        const urlReturn = (sp.get('returnDate') || '').trim() || (urlDate ? '' : toYmd(10));
+        setReturnDate(urlTrip === 'roundtrip' ? urlReturn : '');
         setPassengerCounts(
           normalizePassengerCounts({
             adults: Number(sp.get('adults') ?? 1),

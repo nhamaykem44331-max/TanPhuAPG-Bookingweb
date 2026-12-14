@@ -74,6 +74,20 @@ Xong việc nào: đánh `[x]` + ghi [`PROGRESS.md`](PROGRESS.md). Việc có �
 - [ ] 26. 🔒 Giám đốc tự đặt `ANTHROPIC_API_KEY`, `CHATBOT_ENABLED=true`, `NEXT_PUBLIC_CHATBOT_WIDGET=1`; deploy.
 - [ ] 27. Thử 5 câu trên tanphuapg.com; tuần đầu xem màn khách chờ + chi phí mỗi ngày.
 
+## H. Rà soát UX 14/12/2026 — 5 việc nhanh (Giám đốc duyệt 14/12, nhánh `ux/viec-nhanh-14-12`)
+Từ bản rà soát trải nghiệm đặt vé (31 điểm). Chỉ sửa giao diện/chữ, không đổi DB, không thêm thư viện.
+- [x] 28. Sau khi khách trả đủ tiền: bỏ "Đã xuất vé · Sẵn sàng bay / ISSUED / xuất vé tự động", thay bằng "Đã nhận
+      tiền — đang xuất vé (trong 30 phút)". Chỉ ghi "đã xuất" khi đơn thật sự `TICKETED`.
+- [x] 29. Giá trên điện thoại: danh sách khứ hồi 2 cột hiện giá trọn gói/khách (đã gồm thuế phí) như bản máy tính;
+      dải giá theo ngày ghi rõ là giá chưa gồm thuế phí.
+- [x] 30. Trang chủ: gỡ đồng hồ đếm ngược đứng yên và nhãn "có hạn" ở mục ưu đãi; thẻ đường bay/ưu đãi mở thẳng kết
+      quả tìm của chặng đó; giá trên thẻ ghi là giá tham khảo.
+- [x] 31. Màn QR hết hạn: nói rõ chỗ giữ đã hết hạn, đừng chuyển khoản; nút "Đặt lại chuyến bay"; hiện lỗi khi tạo QR
+      mới thất bại; hotline/Zalo bấm được ở trang nhập thông tin.
+- [ ] 32. 🔒 Soạn hướng dẫn bật việc định kỳ (nhắc thanh toán, cảnh báo nhân viên, dọn đơn hết hạn) bằng n8n gọi
+      `/api/cron/notifications`. Giám đốc tự đặt `CRON_SECRET` và bật trên n8n. *(14/12: đã soạn
+      [`HUONG-DAN-BAT-VIEC-DINH-KY.md`](HUONG-DAN-BAT-VIEC-DINH-KY.md); còn chờ Giám đốc làm bước 0–4)*
+
 ## Để sau (không làm đợt này — đề xuất trước khi làm)
 - Lấy điều kiện đổi/hoàn theo hạng từ máy chủ giá (repo riêng) · Zalo/Messenger · tiếng Anh · bot giữ chỗ hộ ·
   báo giá giảm tự động · màn xem lại mọi hội thoại · số liệu phễu · bài web "giấy tờ bay quốc tế".

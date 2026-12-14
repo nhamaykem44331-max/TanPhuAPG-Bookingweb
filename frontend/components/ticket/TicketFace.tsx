@@ -66,6 +66,8 @@ export interface TicketPaidData {
   totalPaid: number;
   paidAtLabel: string;     // "23/06/2026 16:42"
   issuedDateLabel: string; // "23/06/2026"
+  // Vé do nhân viên xuất tay sau khi nhận tiền — chỉ ghi "đã xuất" khi đơn thật sự TICKETED.
+  ticketed?: boolean;
 }
 
 export interface TicketQuoteData {
@@ -350,12 +352,18 @@ function PaidValueZone({ price, paid, showPrice }: { price: TicketPriceLines; pa
         ) : (
           <div style={{ fontFamily: 'var(--font-serif), Fraunces, Georgia, serif', fontSize: 19, fontWeight: 700, color: '#0F7B43' }}>Đã thanh toán đủ</div>
         )}
-        <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã xuất vé · {paid.paidAtLabel} · Sẵn sàng bay</div>
+        {paid.ticketed ? (
+          <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã xuất vé · Sẵn sàng bay</div>
+        ) : (
+          <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã nhận tiền {paid.paidAtLabel} · Đang xuất vé, trong khoảng 30 phút</div>
+        )}
       </div>
-      <div style={{ textAlign: 'center', color: '#0F7B43', border: '1.5px dashed #BFE0CC', borderRadius: 8, padding: '5px 9px', transform: 'rotate(-5deg)', flexShrink: 0 }}>
-        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em' }}>ISSUED</div>
-        <div style={{ fontSize: 11, fontWeight: 500 }}>{paid.issuedDateLabel}</div>
-      </div>
+      {paid.ticketed && (
+        <div style={{ textAlign: 'center', color: '#0F7B43', border: '1.5px dashed #BFE0CC', borderRadius: 8, padding: '5px 9px', transform: 'rotate(-5deg)', flexShrink: 0 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em' }}>ĐÃ XUẤT VÉ</div>
+          <div style={{ fontSize: 11, fontWeight: 500 }}>{paid.issuedDateLabel}</div>
+        </div>
+      )}
     </div>
   );
 }

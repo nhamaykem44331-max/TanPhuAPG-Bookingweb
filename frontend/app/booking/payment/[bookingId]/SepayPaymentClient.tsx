@@ -304,11 +304,15 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
           legs: ticketLegs,
           passengers: booking.passengers,
           total: booking.saleAmount,
-          paid: { totalPaid: totalPaid || booking.saleAmount, paidAtIso: intent?.paidAt ?? null },
+          paid: {
+            totalPaid: totalPaid || booking.saleAmount,
+            paidAtIso: intent?.paidAt ?? null,
+            ticketed: bookingStatus === "TICKETED",
+          },
         },
         airportNames,
       ),
-    [ticketLegs, booking.pnr, booking.orderCode, booking.passengers, booking.saleAmount, totalPaid, intent?.paidAt, airportNames],
+    [ticketLegs, booking.pnr, booking.orderCode, booking.passengers, booking.saleAmount, totalPaid, intent?.paidAt, bookingStatus, airportNames],
   );
 
   const holdTicket = useMemo(() => {
@@ -458,7 +462,7 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
                     {bookingStatus === "TICKETED" ? (
                       <>Đã ghi nhận đủ <b>{formatVnd(totalPaid)} ₫</b> · vé điện tử sẵn sàng bên dưới.</>
                     ) : (
-                      <>Đã ghi nhận đủ <b>{formatVnd(totalPaid)} ₫</b>. Vé đang được xuất — số vé sẽ hiện trên mặt vé khi hoàn tất.</>
+                      <>Đã nhận đủ <b>{formatVnd(totalPaid)} ₫</b>. Nhân viên đang xuất vé, thường trong khoảng 30 phút. Quá thời gian này chưa thấy cập nhật, gọi <a className="font-semibold underline" href="tel:0918752686">0918.752.686</a>.</>
                     )}
                   </p>
                   <p className="mt-1 text-xs text-[#3B6D57]">
@@ -489,18 +493,46 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
               </section>
             ) : isExpired ? (
               <section className="rounded-[18px] border border-red-200 bg-red-50 px-5 py-8 text-center shadow-sm">
-                <h2 className="text-lg font-bold text-red-700">QR thanh toán đã hết hạn</h2>
-                <p className="mt-2 text-sm text-red-600">Vui lòng liên hệ chăm sóc khách hàng hoặc tạo mã QR mới nếu booking còn hiệu lực.</p>
-                <p className="mt-2 text-[12.5px] text-slate-500">Nếu bạn vừa chuyển khoản, hệ thống vẫn đang tự kiểm tra — vui lòng đợi vài phút, trang sẽ tự cập nhật khi nhận được tiền.</p>
-                <button
-                  type="button"
-                  onClick={createIntent}
-                  disabled={creating || bookingStatus === "EXPIRED" || bookingStatus === "CANCELLED"}
-                  className="mt-4 inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg,#1f5f44,#248a3d)' }}
-                >
-                  Tạo mã QR mới
-                </button>
+                <h2 className="text-lg font-bold text-red-700">Chỗ giữ đã hết hạn</h2>
+                <p className="mt-2 text-sm text-red-700">
+                  Vui lòng <b>không chuyển khoản</b> cho đơn này nữa. Giá và chỗ có thể đã thay đổi — bấm &quot;Đặt lại chuyến bay&quot; để xem giá mới.
+                </p>
+                <p className="mt-2 text-[12.5px] text-slate-600">
+                  Nếu bạn đã chuyển khoản trước giờ hết hạn, trang sẽ tự cập nhật trong vài phút. Cần gấp, gọi{" "}
+                  <a className="font-semibold text-[#1F7A54] underline" href="tel:0918752686">0918.752.686</a>.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <Link
+                    href={rebookHref(booking)}
+                    className="inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-bold text-white shadow-sm transition"
+                    style={{ background: 'linear-gradient(135deg,#1f5f44,#248a3d)' }}
+                  >
+                    Đặt lại chuyến bay
+                  </Link>
+                  <a
+                    href="tel:0918752686"
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-[#CBD8E4] bg-white px-5 text-sm font-semibold text-[#143A5C]"
+                  >
+                    Gọi 0918.752.686
+                  </a>
+                  {bookingStatus !== "EXPIRED" && bookingStatus !== "CANCELLED" ? (
+                    <button
+                      type="button"
+                      onClick={createIntent}
+                      disabled={creating}
+                      className="inline-flex h-11 items-center justify-center rounded-lg border border-[#CBD8E4] bg-white px-5 text-sm font-semibold text-[#143A5C] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {creating ? "Đang tạo..." : "Thử tạo mã QR mới"}
+                    </button>
+                  ) : null}
+                </div>
+                {error ? (
+                  <p role="alert" className="mt-3 text-sm text-red-700">
+                    {/EXPIRED/i.test(error) || /hết hạn/i.test(error)
+                      ? "Không tạo được mã mới vì chỗ giữ đã hết hạn. Vui lòng đặt lại chuyến bay."
+                      : "Không tạo được mã mới. Vui lòng gọi 0918.752.686 để được hỗ trợ."}
+                  </p>
+                ) : null}
               </section>
             ) : payLater && holdTicket ? (
               <section className="rounded-[18px] border border-[#ECD9AE] bg-[#FCFAF4] px-4 py-6 shadow-sm sm:px-6">
@@ -581,7 +613,7 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
 
                     <div className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#ECD9AE] bg-[#FCF8EE] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#86671F]">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B5862B" strokeWidth="2" className="mt-px shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-                      <span>Giữ nguyên nội dung <b className="font-mono font-bold text-[#7A4F0A]">{intent.transferContent}</b> để hệ thống <b>tự động đối soát</b> &amp; xuất vé.</span>
+                      <span>Giữ nguyên nội dung <b className="font-mono font-bold text-[#7A4F0A]">{intent.transferContent}</b> để hệ thống <b>tự nhận tiền</b> và chuyển nhân viên xuất vé.</span>
                     </div>
 
                     {isPartial ? (
@@ -627,6 +659,35 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
   );
 }
 
+// Link "Đặt lại chuyến bay" khi chỗ giữ hết hạn: mở /dat-ve tìm sẵn đúng chặng, ngày, số khách.
+function rebookHref(booking: BookingInfo): string {
+  const first = booking.itinerary[0];
+  if (!first?.from || !first?.to) return "/dat-ve";
+  const vnDate = (iso: string | null): string => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime()) || d.getTime() < Date.now()) return "";
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(d);
+  };
+  const sp = new URLSearchParams({
+    go: "1",
+    from: first.from,
+    to: first.to,
+    adults: String(booking.adt || 1),
+    children: String(booking.chd || 0),
+    infants: String(booking.inf || 0),
+  });
+  const date = vnDate(first.departureAt);
+  if (date) sp.set("date", date);
+  const back = booking.itinerary[1];
+  const ret = back ? vnDate(back.departureAt) : "";
+  if (booking.tripType.toLowerCase() === "roundtrip" && date && ret) {
+    sp.set("tripType", "roundtrip");
+    sp.set("returnDate", ret);
+  }
+  return `/dat-ve?${sp.toString()}`;
+}
+
 function PaymentAssurance({ finalPaid }: { finalPaid: boolean }) {
   return (
     <section className="mt-4">
@@ -634,7 +695,7 @@ function PaymentAssurance({ finalPaid }: { finalPaid: boolean }) {
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-[#BFE0CC] bg-[#F2FBF6] px-4 py-3 text-[12px] font-medium text-[#0F7B43]">
           <a href="/huong-dan-dat-ve" className="inline-flex items-center gap-1.5 hover:underline">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
-            Xuất vé tự động ngay khi nhận đủ tiền
+            Nhận đủ tiền là xuất vé, thường trong khoảng 30 phút
           </a>
           <span className="inline-flex items-center gap-1.5">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" /></svg>

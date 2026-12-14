@@ -213,7 +213,11 @@ function ResultView({ result, airportNames }: { result: LookupResult; airportNam
       legs,
       passengers: result.passengers,
       total: result.saleAmount,
-      paid: { totalPaid: result.totalPaid || result.saleAmount, paidAtIso: result.paidAtIso },
+      paid: {
+        totalPaid: result.totalPaid || result.saleAmount,
+        paidAtIso: result.paidAtIso,
+        ticketed: result.bookingStatus === "TICKETED",
+      },
     };
   } else {
     const staticQr =

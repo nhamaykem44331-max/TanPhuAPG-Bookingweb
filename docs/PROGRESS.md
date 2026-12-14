@@ -121,3 +121,27 @@ Việc ngoài danh sách TASKS, Giám đốc duyệt riêng ("sửa mã").
   (`booking/hold`, `notifications/runner`), trượt y hệt trước khi sửa vì máy chưa có `.env.local`.
 - **Bước tiếp theo:** gộp PR (= dựng lại trang thật, chờ Giám đốc đồng ý) → gọi thử cổng trên trang thật phải ra 401.
   Khi nào bật kênh Zalo/Messenger thì đặt khoá trên Vercel và trong n8n.
+
+## 14/12/2026 — Rà soát trải nghiệm đặt vé + 5 việc nhanh (TASKS mục H, nhánh `ux/viec-nhanh-14-12`)
+Rà soát 5 giai đoạn trên trang thật (máy tính + điện thoại) và đọc mã: 31 điểm (3 P0, 20 P1, 8 P2). Giám đốc duyệt
+làm 5 việc nhanh. Chưa commit, chưa đẩy, chưa lên production.
+- **Đã xong (28–31):**
+  - 28 — Mặt vé và màn sau thanh toán chỉ ghi "Đã xuất vé" + dấu "ĐÃ XUẤT VÉ" khi đơn `TICKETED`; trước đó ghi
+    "Đang xuất vé, trong khoảng 30 phút". Bỏ chữ "xuất vé tự động" (vé do nhân viên xuất, hạn 30 phút).
+  - 29 — Danh sách khứ hồi trên điện thoại/máy tính bảng hiện giá trọn gói/khách (trước là giá gốc chưa thuế phí);
+    dải giá theo ngày và lịch tháng ghi "chưa gồm thuế phí".
+  - 30 — Trang chủ: bỏ đồng hồ đếm ngược đứng yên và chữ "có hạn"; thẻ đường bay/ưu đãi mở thẳng kết quả chặng
+    (deep-link `/dat-ve?go=1&from=&to=` giờ chấp nhận thiếu ngày: đi +7 ngày, về +10 ngày); thẻ vé đoàn mở Zalo.
+  - 31 — Màn QR hết hạn: "Chỗ giữ đã hết hạn — đừng chuyển khoản", nút "Đặt lại chuyến bay" (tìm sẵn đúng chặng,
+    ngày, số khách), nút gọi, hiện lỗi khi tạo QR mới thất bại; hotline/Zalo bấm được ở trang nhập thông tin.
+- **Việc 32:** soạn [`HUONG-DAN-BAT-VIEC-DINH-KY.md`](HUONG-DAN-BAT-VIEC-DINH-KY.md); Giám đốc tự làm.
+- **Kiểm:** `tsc` sạch; thêm `components/flight/FlightRow.test.tsx` (2 bài). Cả bộ 227/237 — 10 bài trượt vẫn là
+  bài cần DB DEV. Mở bản chạy thử trên máy: trang chủ (thẻ ưu đãi, đường link), mặt vé mẫu cả 2 trạng thái.
+- **Chưa kiểm được trên máy (không có khóa máy chủ giá/DB):** danh sách giá trên điện thoại với dữ liệu thật, màn QR
+  hết hạn, trang nhập thông tin. Trên máy, `/dat-ve?go=1` trắng trang và không gọi tìm vé — luồng cũ cũng vậy: tự tìm
+  chờ danh sách sân bay (`/api/airports`, lấy từ máy chủ giá), máy không có máy chủ giá nên danh sách rỗng.
+- **Phát hiện thêm (chưa sửa, ngoài 5 việc):** trên production, nếu `/api/airports` lỗi (máy chủ giá khởi động nguội)
+  thì khách bấm "Tìm chuyến bay" ở trang chủ sẽ gặp trang trắng, không thông báo, không nút thử lại.
+- **Còn mở từ bản rà soát:** nhãn "−30%" và giá gạch trên thẻ ưu đãi vẫn là số viết tay; các điểm P0 còn lại (báo khách
+  khi không xuất được vé, tiền chuyển sau hạn); mọi điểm P1/P2 khác chưa làm.
+- **Bước tiếp theo:** Giám đốc đồng ý → commit, mở PR → gộp `main` (= lên production) → kiểm lại trên tanphuapg.com.

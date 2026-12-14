@@ -82,6 +82,7 @@ export const SAMPLE_PAID: TicketPaidData = {
   totalPaid: 4_222_800,
   paidAtLabel: '23/06/2026 16:42',
   issuedDateLabel: '23/06/2026',
+  ticketed: true,
 };
 
 export const SAMPLE_REFERENCE = {
