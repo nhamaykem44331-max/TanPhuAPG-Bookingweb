@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { isValidAnonId, isAllowedWebOrigin, ipRateLimited } from "./webGuards";
+import { isValidAnonId, isAllowedWebOrigin, ipRateLimited, isWebhookAuthorized } from "./webGuards";
 
 test("isValidAnonId: nhận dạng đúng anonId widget sinh ra", () => {
   assert.equal(isValidAnonId("web_" + "a1b2c3d4e5f6a7b8"), true);
@@ -64,4 +64,18 @@ test("ipRateLimited: dưới trần cho qua, quá trần chặn, hết cửa s�
   assert.equal(ipRateLimited(ip, t0 + 100), true, "tin 61 trong cửa sổ phải bị chặn");
   // Hết cửa sổ 10 phút → đếm lại từ đầu.
   assert.equal(ipRateLimited(ip, t0 + 10 * 60_000 + 1), false);
+});
+
+test("isWebhookAuthorized: chưa đặt khoá thì đóng cổng, kể cả khi không gửi header", () => {
+  assert.equal(isWebhookAuthorized(undefined, null), false);
+  assert.equal(isWebhookAuthorized("", null), false);
+  assert.equal(isWebhookAuthorized("", ""), false);
+  assert.equal(isWebhookAuthorized("   ", "   "), false);
+  assert.equal(isWebhookAuthorized(undefined, "bat-ky"), false);
+});
+
+test("isWebhookAuthorized: đã đặt khoá thì chỉ header khớp mới qua", () => {
+  assert.equal(isWebhookAuthorized("khoa-thu-nghiem", "khoa-thu-nghiem"), true);
+  assert.equal(isWebhookAuthorized("khoa-thu-nghiem", null), false);
+  assert.equal(isWebhookAuthorized("khoa-thu-nghiem", "sai"), false);
 });
