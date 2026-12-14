@@ -87,6 +87,9 @@ Từ bản rà soát trải nghiệm đặt vé (31 điểm). Chỉ sửa giao d
 - [ ] 32. 🔒 Soạn hướng dẫn bật việc định kỳ (nhắc thanh toán, cảnh báo nhân viên, dọn đơn hết hạn) bằng n8n gọi
       `/api/cron/notifications`. Giám đốc tự đặt `CRON_SECRET` và bật trên n8n. *(14/12: đã soạn
       [`HUONG-DAN-BAT-VIEC-DINH-KY.md`](HUONG-DAN-BAT-VIEC-DINH-KY.md); còn chờ Giám đốc làm bước 0–4)*
+- [x] 33. Đổi câu hứa "xuất vé trong khoảng 30 phút" (ban đêm không có người xuất). Giám đốc chốt 14/12: nhân viên
+      xuất vé 7h–22h hằng ngày; web ghi chung "xuất vé trong giờ làm việc (7h–22h hằng ngày)", không hứa giờ cụ thể.
+      Nhánh `ux/gio-xuat-ve`.
 
 ## Để sau (không làm đợt này — đề xuất trước khi làm)
 - Lấy điều kiện đổi/hoàn theo hạng từ máy chủ giá (repo riêng) · Zalo/Messenger · tiếng Anh · bot giữ chỗ hộ ·

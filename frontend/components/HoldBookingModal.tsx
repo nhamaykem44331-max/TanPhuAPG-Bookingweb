@@ -19,6 +19,7 @@ import { findAirportByCode, useAirports } from '@/lib/useAirports';
 import AirlineLogo from '@/components/flight/AirlineLogo';
 import FlightBadgePills from '@/components/flight/FlightBadgePills';
 import { buildFlightConditionBadges } from '@/lib/flight-badges';
+import { TICKETING_HOURS_LABEL } from '@/lib/booking/ticketingHours';
 import SiteGlobeHeader from '@/components/SiteGlobeHeader';
 import BookingStepper from '@/components/BookingStepper';
 
@@ -1434,7 +1435,7 @@ export default function HoldBookingModal({
             {paymentTotal !== null && (
               <div className="apg-tabular mt-1 text-[24px] font-extrabold leading-none">{fmtVND(paymentTotal)}</div>
             )}
-            <div className="mt-2 text-[12px] leading-relaxed text-white/75">Quét QR chuyển khoản — hệ thống tự nhận tiền, nhân viên xuất vé thường trong khoảng 30 phút.</div>
+            <div className="mt-2 text-[12px] leading-relaxed text-white/75">Quét QR chuyển khoản — hệ thống tự nhận tiền, nhân viên xuất vé trong giờ làm việc ({TICKETING_HOURS_LABEL}).</div>
             <div className="mt-auto flex items-center justify-between gap-2 pt-4">
               <span className="inline-flex items-center gap-1.5 text-[13px] font-bold">
                 Mở mã QR

@@ -145,3 +145,18 @@ làm 5 việc nhanh. Chưa commit, chưa đẩy, chưa lên production.
 - **Còn mở từ bản rà soát:** nhãn "−30%" và giá gạch trên thẻ ưu đãi vẫn là số viết tay; các điểm P0 còn lại (báo khách
   khi không xuất được vé, tiền chuyển sau hạn); mọi điểm P1/P2 khác chưa làm.
 - **Bước tiếp theo:** Giám đốc đồng ý → commit, mở PR → gộp `main` (= lên production) → kiểm lại trên tanphuapg.com.
+
+## 14/12/2026 (phần 2) — Lên production + đổi câu giờ xuất vé (TASKS việc 33, nhánh `ux/gio-xuat-ve`)
+- **Lên production:** PR #12 (5 việc nhanh) gộp `main` 14/12, Vercel dựng xong. Kiểm trên www.tanphuapg.com (khung
+  điện thoại): trang chủ đúng bản mới; thẻ HAN→SGN tự tìm (đi 21/12, về 24/12); danh sách khứ hồi hiện 1.772 = giá
+  trọn gói 1.772.381đ, khớp bảng chi tiết; dải giá ghi "chưa gồm thuế phí"; trang `/dat-cho` có hotline + Zalo bấm
+  được, không còn "xuất vé tự động". Chưa kiểm màn QR hết hạn và mặt vé sau thanh toán (cần đơn thật).
+- **Việc 33 (xong trên nhánh, chưa lên production):** Giám đốc cho biết ban đêm không có người xuất vé; nhân viên xuất
+  vé 7h–22h hằng ngày, web ghi chung, không hứa giờ cụ thể. Bỏ "trong khoảng 30 phút" ở 4 chỗ khách thấy (mặt vé đã
+  trả tiền, màn thanh toán thành công, dòng cam kết ở trang thanh toán, khung QR ở trang nhập thông tin), thay bằng
+  "xuất vé trong giờ làm việc (7h–22h hằng ngày)". Khung giờ nằm một chỗ: `lib/booking/ticketingHours.ts`.
+  Kiểm: `tsc` sạch, bộ kiểm thử 227/237 như cũ (10 bài cần DB), xem mặt vé mẫu trên máy — câu xuống 2 dòng, không tràn.
+- **Còn lệch, chưa sửa (chờ Giám đốc):** bot tư vấn hẹn gọi theo giờ T2–T7 8h–17h30 (`lib/chatbot/workingHours.ts`),
+  khác giờ xuất vé 7h–22h hằng ngày; nhiều trang ghi "hỗ trợ 24/7"; cảnh báo nhân viên "quá 30 phút chưa xuất" (khi bật
+  việc định kỳ) vẫn kêu cả ban đêm; khách trả tiền ban đêm mà hạn giữ chỗ hết trước 7h sáng thì có thể mất chỗ.
+- **Bước tiếp theo:** Giám đốc đồng ý → mở PR → gộp `main` → kiểm câu mới trên tanphuapg.com.
