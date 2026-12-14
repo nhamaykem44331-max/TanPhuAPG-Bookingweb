@@ -12,10 +12,12 @@ const ROUTES = [
   { img: 'img-9', from: 'SGN', to: 'BKK', cities: 'TP. Hồ Chí Minh — Bangkok', air: 'VJ · TG · VN', price: '2.350.000', intl: true },
 ];
 
+// Giá trong thẻ là giá tham khảo viết tay (không phải giá sống) — không gắn đồng hồ/"có hạn";
+// bấm thẻ mở thẳng kết quả tìm của chặng đó (deep-link /dat-ve?go=1&from=&to=).
 const DEALS = [
-  { img: 'img-10', badge: '−30%', tag: 'Vé Tết sớm', title: 'Hà Nội đi TP.HCM dịp cao điểm', routeIcon: 'i-plane', route: 'HAN → SGN · khứ hồi', now: '2.650.000đ', old: '3.790.000đ', sec: 40920, cd: '11:22:00' },
-  { img: 'img-11', badge: '−22%', tag: 'Combo đoàn', title: 'Vé đoàn 10+ khách đi hội thảo', routeIcon: 'i-users', route: 'Giữ chỗ theo đoàn · giá cố định', now: 'Báo giá riêng', old: null as string | null, sec: 93600, cd: '26:00:00' },
-  { img: 'img-12', badge: '−15%', tag: 'Quốc tế', title: 'TP.HCM đi Bangkok mùa du lịch', routeIcon: 'i-plane', route: 'SGN → BKK · một chiều', now: '1.990.000đ', old: '2.350.000đ', sec: 18300, cd: '05:05:00' },
+  { img: 'img-10', badge: '−30%', tag: 'Vé Tết sớm', title: 'Hà Nội đi TP.HCM dịp cao điểm', routeIcon: 'i-plane', route: 'HAN → SGN · khứ hồi', now: '2.650.000đ', old: '3.790.000đ', href: '/dat-ve?go=1&from=HAN&to=SGN&tripType=roundtrip', cta: 'Xem giá hôm nay' },
+  { img: 'img-11', badge: '−22%', tag: 'Combo đoàn', title: 'Vé đoàn 10+ khách đi hội thảo', routeIcon: 'i-users', route: 'Giữ chỗ theo đoàn · giá cố định', now: 'Báo giá riêng', old: null as string | null, href: ZALO_URL, cta: 'Nhắn Zalo nhận báo giá' },
+  { img: 'img-12', badge: '−15%', tag: 'Quốc tế', title: 'TP.HCM đi Bangkok mùa du lịch', routeIcon: 'i-plane', route: 'SGN → BKK · một chiều', now: '1.990.000đ', old: '2.350.000đ', href: '/dat-ve?go=1&from=SGN&to=BKK&tripType=oneway', cta: 'Xem giá hôm nay' },
 ];
 
 export function TrustSection() {
@@ -41,13 +43,13 @@ export function RoutesSection() {
         </div>
         <div className="grid grid-3">
           {ROUTES.map((r) => (
-            <a className="route" key={`${r.from}-${r.to}`} href="/dat-ve" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <a className="route" key={`${r.from}-${r.to}`} href={`/dat-ve?go=1&from=${r.from}&to=${r.to}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div className="route-photo">
                 <Image src={`/landing/${r.img}.jpg`} alt={`Vé máy bay ${r.cities} (${r.from} - ${r.to})`} fill sizes={PHOTO_SIZES} style={{ objectFit: 'cover' }} />
                 <div className="route-codes">{r.from} <svg className="ic"><use href="#i-plane" /></svg> {r.to}</div>
                 {r.intl && <span className="route-intl">QUỐC TẾ</span>}
               </div>
-              <div className="route-body"><div className="route-cities">{r.cities}</div><div className="route-air">{r.air}</div><div className="route-price"><span className="from">chỉ từ</span><span className="amt tnum">{r.price}<span>đ</span></span></div></div>
+              <div className="route-body"><div className="route-cities">{r.cities}</div><div className="route-air">{r.air}</div><div className="route-price"><span className="from">tham khảo từ</span><span className="amt tnum">{r.price}<span>đ</span></span></div></div>
             </a>
           ))}
         </div>
@@ -61,12 +63,18 @@ export function DealsSection() {
     <section className="section deals" id="deals">
       <div className="container">
         <div className="sec-head">
-          <span className="eyebrow">Vé giá tốt hôm nay</span>
-          <h2 className="sec-title">Ưu đãi <span style={{ color: 'var(--amber)' }}>có hạn</span> — số lượng và thời gian giới hạn.</h2>
+          <span className="eyebrow">Gợi ý giá tốt</span>
+          <h2 className="sec-title">Chặng đang <span style={{ color: 'var(--amber)' }}>giá tốt</span> — giá tham khảo, bấm để xem giá thật hôm nay.</h2>
         </div>
         <div className="grid grid-3">
           {DEALS.map((d) => (
-            <a className="deal" key={d.img} href="/dat-ve" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <a
+              className="deal"
+              key={d.img}
+              href={d.href}
+              {...(d.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
               <div className="deal-photo">
                 <Image src={`/landing/${d.img}.jpg`} alt={`Ưu đãi vé máy bay: ${d.title}`} fill sizes={PHOTO_SIZES} style={{ objectFit: 'cover' }} />
                 <span className="deal-badge">{d.badge}</span>
@@ -76,7 +84,7 @@ export function DealsSection() {
                 <h3>{d.title}</h3>
                 <div className="deal-route"><svg className="ic"><use href={`#${d.routeIcon}`} /></svg> {d.route}</div>
                 <div className="deal-price"><span className={d.old ? 'now tnum' : 'now'}>{d.now}</span>{d.old && <span className="old tnum">{d.old}</span>}</div>
-                <div className="deal-count"><svg className="ic"><use href="#i-clock" /></svg><span className="cd tnum" data-sec={d.sec}>{d.cd}</span><span className="lbl">còn lại</span></div>
+                <div className="deal-count"><svg className="ic"><use href="#i-arrow" /></svg><span>{d.cta}</span></div>
               </div>
             </a>
           ))}

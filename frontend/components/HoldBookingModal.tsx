@@ -1434,7 +1434,7 @@ export default function HoldBookingModal({
             {paymentTotal !== null && (
               <div className="apg-tabular mt-1 text-[24px] font-extrabold leading-none">{fmtVND(paymentTotal)}</div>
             )}
-            <div className="mt-2 text-[12px] leading-relaxed text-white/75">Quét QR chuyển khoản — SePay đối soát và xuất vé tự động khi nhận đủ tiền.</div>
+            <div className="mt-2 text-[12px] leading-relaxed text-white/75">Quét QR chuyển khoản — hệ thống tự nhận tiền, nhân viên xuất vé thường trong khoảng 30 phút.</div>
             <div className="mt-auto flex items-center justify-between gap-2 pt-4">
               <span className="inline-flex items-center gap-1.5 text-[13px] font-bold">
                 Mở mã QR
@@ -2065,7 +2065,12 @@ export default function HoldBookingModal({
                   <span className="inline-flex items-center gap-1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1f8a5b" strokeWidth="2.4"><path d="M20 6 9 17l-5-5"/></svg> SePay đối soát tự động</span>
                   <span className="inline-flex items-center gap-1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C7A24C" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Vé điện tử qua email</span>
                 </div>
-                <div className="text-[11px] text-[#7a8794]">Cần hỗ trợ? <b className="text-[var(--apg-aviation-navy)]">0918.752.686</b> · Chat Zalo</div>
+                <div className="text-[12px] text-[#7a8794]">
+                  Cần hỗ trợ?{' '}
+                  <a className="font-bold text-[var(--apg-aviation-navy)] underline" href="tel:0918752686">0918.752.686</a>
+                  {' · '}
+                  <a className="font-bold text-[var(--apg-aviation-navy)] underline" href="https://zalo.me/0918752686" target="_blank" rel="noopener noreferrer">Chat Zalo</a>
+                </div>
               </div>
 
               {/* Mobile-only progress/error (sidebar slot is hidden on mobile inside aside) */}

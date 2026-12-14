@@ -562,6 +562,10 @@ export default function DateStrip({
         </button>
         )}
       </div>
+      {/* Nguồn lịch giá chỉ có giá vé gốc — phải nói rõ để khách không tưởng là giá phải trả. */}
+      <div className="px-2 pb-1 text-center text-[10px] leading-tight text-[var(--apg-text-muted)]">
+        Giá tham khảo theo ngày, chưa gồm thuế phí
+      </div>
 
       {calendarOpen ? (
         <div className="border-t border-[var(--apg-border-default)] bg-white/95 px-3 py-3 shadow-xl">
@@ -577,7 +581,7 @@ export default function DateStrip({
             </button>
             <div className="text-center">
               <div className="apg-display text-sm font-semibold text-[var(--apg-aviation-navy)]">{monthLabel(calendarMonth)}</div>
-              <div className="text-[10px] text-[var(--apg-text-muted)]">{origin} → {destination}</div>
+              <div className="text-[10px] text-[var(--apg-text-muted)]">{origin} → {destination} · giá chưa gồm thuế phí</div>
             </div>
             <button
               aria-label="Tháng kế tiếp"

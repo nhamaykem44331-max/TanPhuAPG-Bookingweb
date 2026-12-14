@@ -42,7 +42,6 @@ export default function FlightRow({
     : 'bg-[#ee8b1e] hover:bg-[#d9760f] shadow-[0_1px_2px_rgba(217,118,15,0.30)]';
   const conditionBadges = buildFlightConditionBadges(f, dailyMinPrice);
   const price = Number(f.fareBreakdown?.totalAmount ?? f.price.amount);
-  const basePrice = Number(f.fareBreakdown?.baseAmount ?? f.price.amount);
   const serifNum = { fontFamily: "'Times New Roman', Times, serif" };
   const baggage = flightBaggageInfo(f);
 
@@ -103,7 +102,7 @@ export default function FlightRow({
           <AirlineLogo code={f.airlineCode} airline={f.airline} logo={f.airlineLogo} size={24} />
           <span className="shrink-0 text-[13px] font-bold leading-none text-[var(--apg-aviation-navy)]" style={serifNum}>{hhmm(f.departure.time)}</span>
           <BaggageIcon />
-          <span className="ml-auto text-[15px] font-bold leading-none text-[#1a1a1a]" style={serifNum}>{Math.round(basePrice / 1000).toLocaleString('vi-VN')}</span>
+          <span className="ml-auto text-[15px] font-bold leading-none text-[#1a1a1a]" style={serifNum}>{Math.round(price / 1000).toLocaleString('vi-VN')}</span>
           <SelectOrCheck compact />
         </div>
       )}
