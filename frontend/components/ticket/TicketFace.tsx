@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import AirlineLogo from '@/components/flight/AirlineLogo';
 import { PHONE_DISPLAY } from '@/lib/site';
+import { TICKETING_HOURS_LABEL } from '@/lib/booking/ticketingHours';
 import './ticket-face.css';
 
 // Mặt vé Tan Phu APG dùng chung cho 3 trạng thái: Báo giá / Giữ chỗ / Đã thanh toán.
@@ -355,7 +356,7 @@ function PaidValueZone({ price, paid, showPrice }: { price: TicketPriceLines; pa
         {paid.ticketed ? (
           <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã xuất vé · Sẵn sàng bay</div>
         ) : (
-          <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã nhận tiền {paid.paidAtLabel} · Đang xuất vé, trong khoảng 30 phút</div>
+          <div style={{ fontSize: 11.5, fontWeight: 500, color: '#586675', marginTop: 2 }}>Đã nhận tiền {paid.paidAtLabel} · Đang xuất vé trong giờ làm việc ({TICKETING_HOURS_LABEL})</div>
         )}
       </div>
       {paid.ticketed && (

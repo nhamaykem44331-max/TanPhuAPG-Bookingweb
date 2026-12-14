@@ -8,6 +8,7 @@ import DownloadableTicket from "@/components/ticket/DownloadableTicket";
 import { bookingToTicketProps, type AirportName, type TicketSourceLeg } from "@/lib/ticket/bookingToTicketProps";
 import { isRealPnr, friendlyPnrIssue } from "@/lib/booking/pnrDisplay";
 import { TAX_ID } from "@/lib/site";
+import { TICKETING_HOURS_LABEL } from "@/lib/booking/ticketingHours";
 import { useAirports } from "@/lib/useAirports";
 
 interface ItineraryLeg {
@@ -462,7 +463,7 @@ export function SepayPaymentClient({ booking, initialIntent, payLater = false }:
                     {bookingStatus === "TICKETED" ? (
                       <>Đã ghi nhận đủ <b>{formatVnd(totalPaid)} ₫</b> · vé điện tử sẵn sàng bên dưới.</>
                     ) : (
-                      <>Đã nhận đủ <b>{formatVnd(totalPaid)} ₫</b>. Nhân viên đang xuất vé, thường trong khoảng 30 phút. Quá thời gian này chưa thấy cập nhật, gọi <a className="font-semibold underline" href="tel:0918752686">0918.752.686</a>.</>
+                      <>Đã nhận đủ <b>{formatVnd(totalPaid)} ₫</b>. Nhân viên xuất vé trong giờ làm việc ({TICKETING_HOURS_LABEL}). Cần gấp hoặc chờ lâu chưa thấy cập nhật, gọi <a className="font-semibold underline" href="tel:0918752686">0918.752.686</a>.</>
                     )}
                   </p>
                   <p className="mt-1 text-xs text-[#3B6D57]">
@@ -695,7 +696,7 @@ function PaymentAssurance({ finalPaid }: { finalPaid: boolean }) {
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-[#BFE0CC] bg-[#F2FBF6] px-4 py-3 text-[12px] font-medium text-[#0F7B43]">
           <a href="/huong-dan-dat-ve" className="inline-flex items-center gap-1.5 hover:underline">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
-            Nhận đủ tiền là xuất vé, thường trong khoảng 30 phút
+            Nhận đủ tiền là xuất vé, trong giờ làm việc {TICKETING_HOURS_LABEL}
           </a>
           <span className="inline-flex items-center gap-1.5">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" /></svg>
